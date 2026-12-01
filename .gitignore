@@ -54,3 +54,8 @@ tmp
 /dist/
 /.astro/
 /.wrangler/
+
+# flow tests
+/test-results/
+/playwright-report/
+/flow-screens/
