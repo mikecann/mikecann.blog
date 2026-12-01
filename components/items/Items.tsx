@@ -140,7 +140,7 @@ export const Items = ({}: Props) => {
           }}
           ref={ref}
         >
-          {canLoadMore ? `Loading More..` : `No more items!`}
+          {status == "Exhausted" ? `No more items!` : `Loading More..`}
         </div>
       </div>
     </>
