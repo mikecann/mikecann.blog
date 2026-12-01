@@ -106,7 +106,13 @@ export const sendNewPostCampaign = convex
       return null;
     }
 
-    const { slug, title } = campaign;
+    const { slug } = campaign;
+    const title =
+      (await ctx
+        .runQuery(internal.mailchimp.internal.queries.getCurrentPostTitle, {
+          postId: campaign.postId,
+        })
+        .catch(() => null)) ?? campaign.title;
     let mailchimpCampaignId = state.mailchimpCampaignId;
 
     // The post is live and this run announces it, so tell search engines too. A retry that resumes
@@ -148,6 +154,18 @@ export const sendNewPostCampaign = convex
           return null;
         }
         console.log(`Reusing Mailchimp campaign: ${mailchimpCampaignId} (${mailchimpStatus})`);
+        // Its subject was set from the title back then; the title may have been fixed since
+        if (title !== campaign.title)
+          await mailchimpFetch(`/campaigns/${mailchimpCampaignId}`, {
+            method: "PATCH",
+            body: JSON.stringify({
+              settings: {
+                subject_line: `New Blog Post: ${title}`,
+                from_name: MAILCHIMP_FROM_NAME,
+                reply_to: MAILCHIMP_REPLY_TO,
+              },
+            }),
+          });
       }
 
       await mailchimpFetch(`/campaigns/${mailchimpCampaignId}/content`, {

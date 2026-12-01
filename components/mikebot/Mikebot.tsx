@@ -31,7 +31,14 @@ const Mikebot: React.FC = () => {
   }, []);
 
   const minimized = (
-    <MikebotMinimizedView onOpen={() => setView("widget")} onPrefetch={prefetchWidget} />
+    <MikebotMinimizedView
+      onOpen={() => {
+        // A search's "Ask Mikebot" text is for that one opening only
+        setInitialMessage(null);
+        setView("widget");
+      }}
+      onPrefetch={prefetchWidget}
+    />
   );
 
   if (view == "minimized") return minimized;

@@ -63,8 +63,10 @@ const summarize = (campaign: Doc<"postEmailCampaigns">) => {
       : state.kind === "skipped" || state.kind === "cancelled"
         ? state.reason
         : state.kind === "alreadyEmailed"
-          ? `Not sent: subscribers were already emailed about this post as '${state.earlierSlug}', ` +
-            `so it looks like a rename. If it really is a different post, retry with "allowEarlierEmail":true.`
+          ? // "May": an earlier email that failed or was cancelled part-way may not have gone out
+            `Not sent: subscribers may already have been emailed about this post as '${state.earlierSlug}', ` +
+            `so it looks like a rename. If it really is a different post, or that email never went out ` +
+            `(check Mailchimp), retry with "allowEarlierEmail":true.`
           : undefined;
   return {
     kind: state.kind,

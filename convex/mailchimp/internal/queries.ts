@@ -14,6 +14,18 @@ export const getPostEmailCampaign = convex
   })
   .internal();
 
+/**
+ * The post's title as it is now. The campaign keeps the title from when the post was first
+ * uploaded (for rename matching), but a typo fixed by a deploy during the wait should be fixed in
+ * the email too.
+ */
+export const getCurrentPostTitle = convex
+  .query()
+  .input({ postId: v.id("blogPosts") })
+  .returns(v.union(v.null(), v.string()))
+  .handler(async (ctx, { postId }) => (await ctx.db.get("blogPosts", postId))?.title ?? null)
+  .internal();
+
 /** The slugs the send action asks the live site about, for rename detection (earlierEmail.ts). */
 export const listEarlierEmailSlugsToCheck = convex
   .query()

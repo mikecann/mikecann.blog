@@ -7,7 +7,7 @@ tags:
 title: Hello Convex
 ---
 
-This is just going to be a quick one to say that I'm super excited to announce that I am joining [Convex](convex.dev) as a Developer Experience Engineer!
+This is just going to be a quick one to say that I'm super excited to announce that I am joining [Convex](https://convex.dev) as a Developer Experience Engineer!
 
 If you don't know what Convex is then do yourself a favor and [checkout their excellent site](https://www.convex.dev/) and [docs](https://docs.convex.dev/) but in short its "a sync platform that replaces your backend and client state management." I half-jokingly describe it as "Firebase for adults"
 

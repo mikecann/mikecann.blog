@@ -139,6 +139,7 @@ const mockFetch = ({
       return Response.json({ id: "mc-campaign-1" });
     if (url.endsWith("/content") && method === "PUT")
       return failContent ? new Response("Content rejected", { status: 400 }) : Response.json({});
+    if (/\/campaigns\/[^/]+$/.test(url) && method === "PATCH") return Response.json({});
     if (/\/campaigns\/[^/]+$/.test(url) && method === "GET")
       return Response.json({ id: url.split("/").pop(), status: site.mailchimpStatus });
     if (url.endsWith("/actions/send") && method === "POST")
@@ -847,6 +848,60 @@ describe("a renamed post", () => {
       kind: "alreadyEmailed",
       earlierSlug: "my-old-slug",
     });
+  });
+});
+
+describe("a title fixed after publishing", () => {
+  test("a retry that resumes the Mailchimp campaign fixes its subject too", async () => {
+    const t = setup();
+    mockFetch({ failContent: true });
+    const campaignId = await insertCampaign(t);
+    await expect(send(t, campaignId)).rejects.toThrow("Mailchimp API error 400");
+
+    // The title is fixed before the retry
+    await t.run(async (ctx) => {
+      const campaign = await ctx.db.get("postEmailCampaigns", campaignId);
+      await ctx.db.patch("blogPosts", campaign!.postId, { title: "My Fixed Post" });
+    });
+    vi.restoreAllMocks();
+    const calls = mockFetch();
+    await retry(t, "my-new-post");
+    await advance(t, 0);
+
+    const patch = calls.find((c) => c.method === "PATCH");
+    expect(JSON.parse(patch?.body ?? "{}").settings.subject_line).toBe(
+      "New Blog Post: My Fixed Post",
+    );
+    expect(sends(calls)).toBe(1);
+  });
+
+  test("the email uses the post's title as it is when the email goes out", async () => {
+    const t = setup();
+    registerRag(t);
+    const calls = mockFetch();
+    const upsert = (title: string, uploadRunId: string) =>
+      t.mutation(internal.blogPosts.internal.mutations.upsertBlogPost, {
+        slug: "my-new-post",
+        title,
+        hash: title,
+        ragEntryId: "entry" as EntryId,
+        date: NOW - HOUR,
+        uploadRunId,
+      });
+
+    // Published with a typo, fixed by the next deploy inside the 30 minute wait
+    expect((await upsert("My Nwe Post", "run-1")).email.kind).toBe("queued");
+    vi.setSystemTime(Date.now() + 10 * 60 * 1000);
+    await upsert("My New Post", "run-2");
+    await advance(t, 30 * 60 * 1000);
+
+    const created = calls.find((c) => c.url.endsWith("/campaigns") && c.method === "POST");
+    expect(JSON.parse(created?.body ?? "{}").settings.subject_line).toBe(
+      "New Blog Post: My New Post",
+    );
+    const content = calls.find((c) => c.url.endsWith("/content"));
+    expect(content?.body).toContain("My New Post");
+    expect(content?.body).not.toContain("Nwe");
   });
 });
 

@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { ConvexReactClient, useConvexAuth, useQuery } from "convex/react";
 import { ConvexAuthProvider, useAuthActions } from "@convex-dev/auth/react";
 import { useOauth, useSignInWithGoogle } from "@convex-dev/auth/methods/google/react";
@@ -36,6 +36,12 @@ function SignIn() {
   // Spins, and stays off, until the page leaves for Google, or comes back if starting failed
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Back from Google's page can restore this one from the back/forward cache, spinner and all
+  useEffect(() => {
+    const restored = (event: PageTransitionEvent) => event.persisted && setPending(false);
+    window.addEventListener("pageshow", restored);
+    return () => window.removeEventListener("pageshow", restored);
+  }, []);
 
   const start = async () => {
     setPending(true);

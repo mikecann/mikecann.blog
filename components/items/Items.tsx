@@ -73,7 +73,7 @@ export const Items = ({}: Props) => {
 
   const items: Item[] = results;
 
-  if (!items) return <div>loading..</div>;
+  if (status == "LoadingFirstPage") return <div>loading..</div>;
 
   return (
     <>
@@ -140,7 +140,7 @@ export const Items = ({}: Props) => {
           }}
           ref={ref}
         >
-          {canLoadMore ? `Loading More..` : `No more items!`}
+          {status == "Exhausted" ? `No more items!` : `Loading More..`}
         </div>
       </div>
     </>

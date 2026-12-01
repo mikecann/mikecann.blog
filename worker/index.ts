@@ -97,7 +97,11 @@ const route = async (request: Request, env: Env, ctx: ExecutionContext): Promise
   if (url.pathname == "/api/activity") return handleActivity(request, ctx);
 
   const destination = oldUrlRedirects[normalisePath(url.pathname)];
-  if (destination) return Response.redirect(new URL(destination, url).toString(), 308);
+  if (destination) {
+    const to = new URL(destination, url);
+    to.search = url.search;
+    return Response.redirect(to.toString(), 308);
+  }
 
   const legacy = legacyOrigins.find(([prefix]) => url.pathname.startsWith(prefix));
   if (legacy) return proxyLegacy(url, legacy[1]);
