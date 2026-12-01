@@ -124,6 +124,8 @@ describe("checkPostIsLive", () => {
       {
         method: "GET",
         redirect: "manual",
+        // So a request that hangs can't hold up the email
+        signal: expect.any(AbortSignal),
       },
     );
 
