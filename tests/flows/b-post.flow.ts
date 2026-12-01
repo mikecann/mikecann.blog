@@ -1,5 +1,5 @@
 import { expect, flow } from "./flow";
-import { offline } from "./site";
+import { offline, readHalfway, subscribePrompt } from "./site";
 
 flow("B", "A reader reads a post and follows one of its tags", async ({ page, step }) => {
   await offline(page);
@@ -41,4 +41,16 @@ flow("B", "A reader reads a post and follows one of its tags", async ({ page, st
   await step("B-04-all-tags", "All the tags", "The Tags page lists every tag.", async () => {
     await expect(page.locator('a[href="/tags/convex"]').first()).toBeVisible();
   });
+
+  await page.clock.install();
+  await page.goto("/posts/mikebot-the-virtual-me");
+  await readHalfway(page);
+  await step(
+    "B-05-asked-halfway",
+    "Asked to subscribe",
+    "Halfway through a longer post, a small prompt offers new posts by email.",
+    async () => {
+      await expect(subscribePrompt(page)).toBeVisible();
+    },
+  );
 });

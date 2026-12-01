@@ -120,6 +120,24 @@ export async function hydrated(inside: Locator) {
   );
 }
 
+/**
+ * Reads the open post halfway down for longer than the signup prompt waits (15 s, on a fake
+ * clock). Call page.clock.install() before the post loads.
+ */
+export async function readHalfway(page: Page) {
+  await expect(
+    page.locator('astro-island[component-export="SubscribePrompt"]'),
+  ).not.toHaveAttribute("ssr", /.*/);
+  await page.evaluate(() =>
+    window.scrollTo(0, (document.documentElement.scrollHeight - window.innerHeight) * 0.6),
+  );
+  await page.clock.runFor(16_000);
+}
+
+/** The "Enjoying this post?" signup prompt that slides in on posts. */
+export const subscribePrompt = (page: Page) =>
+  page.getByRole("heading", { name: "Enjoying this post?" });
+
 /** Opens the search box from whichever sidebar this screen size shows. */
 export async function openSearch(page: Page) {
   const button = page

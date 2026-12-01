@@ -1,9 +1,14 @@
 import { expect, flow } from "./flow";
-import { hydrated, offline } from "./site";
+import { hydrated, offline, readHalfway, subscribePrompt } from "./site";
 
 flow("D", "A reader signs up for new-post emails", async ({ page, step }) => {
   const signups = await offline(page);
-  await page.goto("/subscribe");
+  await page.goto("/");
+  await page
+    .locator("nav[aria-label=Main]:visible")
+    .getByRole("link", { name: /^Subscribe/ })
+    .click();
+  await expect(page).toHaveURL("/subscribe");
   await step(
     "D-01-subscribe-page",
     "Subscribe page",
@@ -34,14 +39,19 @@ flow("D", "A reader signs up for new-post emails", async ({ page, step }) => {
     },
   );
 
-  await page.goto("/posts/hello-convex");
+  // The same reading that brings up the prompt for everyone else (B-05)
+  await page.clock.install();
+  await page.goto("/posts/mikebot-the-virtual-me");
+  await readHalfway(page);
   await step(
     "D-03-no-prompt-after",
     "No more asking",
-    "Having signed up, the posts don't ask them again.",
+    "Having signed up, they're not asked again halfway through a post.",
     async () => {
-      await expect(page.getByRole("heading", { level: 1, name: "Hello Convex" })).toBeVisible();
-      expect(await page.evaluate(() => localStorage.getItem("newsletter:subscribed"))).toBe("1");
+      await expect(
+        page.getByRole("heading", { level: 1, name: "Mikebot - The Virtual Me" }),
+      ).toBeVisible();
+      await expect(subscribePrompt(page)).toHaveCount(0);
     },
   );
 });

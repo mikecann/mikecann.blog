@@ -12,6 +12,10 @@ flow("A", "A reader lands on the home page and opens a post", async ({ page, ste
     async () => {
       await expect(page).toHaveTitle(/mikecann\.blog/);
       expect(await teasers.count()).toBeGreaterThan(10);
+      // Newest first: the same post that tops the RSS feed (both list the same posts)
+      const rss = await (await page.request.get("/rss.xml")).text();
+      const newest = /<item>[\s\S]*?<link>(?:<!\[CDATA\[)?([^<\]]+)/.exec(rss)?.[1];
+      await expect(teasers.first()).toHaveAttribute("href", new URL(newest!).pathname);
       await expect(page.getByRole("heading", { name: "Archive" })).toBeVisible();
     },
   );

@@ -100,9 +100,9 @@ The admin Machines page, [/admin/machines](https://mikecann.blog/admin/machines)
 
 ## Flow tests
 
-`bun run test:flows` clicks through the main journeys with Playwright (`tests/flows/`, one per journey, on a desktop and a phone screen): the home page, a post and its tags, search, signing up for new-post emails, the 404 page and old WordPress links, and the RSS feed. It builds the site (a few minutes) and serves it with the Worker through `wrangler dev`, so the 404 page and redirects behave as they do live. `FLOWS_SKIP_BUILD=1` reuses the last build.
+`bun run test:flows` clicks through the main journeys with Playwright (`tests/flows/`, one per journey, on a desktop and a phone screen): the home page, a post and its tags, search, signing up for new-post emails, the 404 page and old WordPress links, and the RSS feed. It builds the site and serves it with the Worker through `wrangler dev`, so the 404 page and redirects behave as they do live.
 
-Nothing leaves the machine: the build points at a Convex URL that doesn't exist, the tests block every request that isn't to the local server, and they answer Algolia searches and newsletter signups with stubs (`tests/flows/site.ts`), so no email is ever sent. `bun run flows:capture` also saves a screenshot of every step to `flow-screens/`. Needs Chromium (`bunx playwright install chromium`).
+The browser never reaches anything but the local server: the build points at a Convex URL that doesn't exist, the tests block every other request, and they answer Algolia searches and newsletter signups with stubs (`tests/flows/site.ts`), so no email is ever sent. (The build itself still reads the public activity feed, as every build does.) `FLOWS_SKIP_BUILD=1` only works after a `test:flows` run, as it needs that build. `bun run flows:capture` also saves a screenshot of every step to `flow-screens/`. Needs Chromium (`bunx playwright install chromium`).
 
 ## Scripts
 
