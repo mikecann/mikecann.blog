@@ -155,6 +155,15 @@ describe("newsletter signup endpoint", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  test('says it failed, not "check your inbox", when the API key is missing where it should send', async () => {
+    const t = setup();
+    delete process.env.MAILCHIMP_API_KEY;
+    const fetchMock = mailchimpReplies();
+    const { json } = await subscribe(t, { email: "reader@example.com" });
+    expect(json.status).toBe("error");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   test("signs up plain form posts and redirects back to the page with the status", async () => {
     const t = setup();
     const fetchMock = mailchimpReplies({ status: 200, body: { status: "pending" } });

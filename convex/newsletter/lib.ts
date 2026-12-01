@@ -41,11 +41,18 @@ export async function addPendingSubscriber(
   email: string,
   source: string,
 ): Promise<SubscribeResult> {
-  const blockReason = getMailchimpApiKeyBlockReason() ?? getPostEmailDeploymentBlockReason();
-  if (blockReason) {
+  const deploymentBlock = getPostEmailDeploymentBlockReason();
+  if (deploymentBlock) {
     // Dev and preview deployments must not add test addresses to the real list.
-    console.log(`Not adding a subscriber to Mailchimp: ${blockReason}`);
+    console.log(`Not adding a subscriber to Mailchimp: ${deploymentBlock}`);
     return SUBSCRIBE_RESULTS.confirm_email;
+  }
+  // Where signups are real, a missing key must not tell readers to check their inbox for an email
+  // that never comes
+  const keyBlock = getMailchimpApiKeyBlockReason();
+  if (keyBlock) {
+    console.error(`Newsletter signup failed: ${keyBlock}`);
+    return SUBSCRIBE_RESULTS.error;
   }
 
   const response = await mailchimpRequest(`/lists/${MAILCHIMP_LIST_ID}/members`, {

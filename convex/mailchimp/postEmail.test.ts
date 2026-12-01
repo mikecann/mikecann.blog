@@ -850,6 +850,37 @@ describe("a renamed post", () => {
   });
 });
 
+describe("a title fixed after publishing", () => {
+  test("the email uses the post's title as it is when the email goes out", async () => {
+    const t = setup();
+    registerRag(t);
+    const calls = mockFetch();
+    const upsert = (title: string, uploadRunId: string) =>
+      t.mutation(internal.blogPosts.internal.mutations.upsertBlogPost, {
+        slug: "my-new-post",
+        title,
+        hash: title,
+        ragEntryId: "entry" as EntryId,
+        date: NOW - HOUR,
+        uploadRunId,
+      });
+
+    // Published with a typo, fixed by the next deploy inside the 30 minute wait
+    expect((await upsert("My Nwe Post", "run-1")).email.kind).toBe("queued");
+    vi.setSystemTime(Date.now() + 10 * 60 * 1000);
+    await upsert("My New Post", "run-2");
+    await advance(t, 30 * 60 * 1000);
+
+    const created = calls.find((c) => c.url.endsWith("/campaigns") && c.method === "POST");
+    expect(JSON.parse(created?.body ?? "{}").settings.subject_line).toBe(
+      "New Blog Post: My New Post",
+    );
+    const content = calls.find((c) => c.url.endsWith("/content"));
+    expect(content?.body).toContain("My New Post");
+    expect(content?.body).not.toContain("Nwe");
+  });
+});
+
 describe("retryFailedPostEmailCampaign", () => {
   test("re-queues a failed email and sends it now", async () => {
     const t = setup();

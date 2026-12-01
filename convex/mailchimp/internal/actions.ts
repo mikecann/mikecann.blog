@@ -106,7 +106,11 @@ export const sendNewPostCampaign = convex
       return null;
     }
 
-    const { slug, title } = campaign;
+    const { slug } = campaign;
+    const title =
+      (await ctx.runQuery(internal.mailchimp.internal.queries.getCurrentPostTitle, {
+        postId: campaign.postId,
+      })) ?? campaign.title;
     let mailchimpCampaignId = state.mailchimpCampaignId;
 
     // The post is live and this run announces it, so tell search engines too. A retry that resumes

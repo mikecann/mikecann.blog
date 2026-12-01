@@ -1,4 +1,5 @@
 import { ensure } from "../../essentials/misc/ensure";
+import { fetchWithTimeout } from "../seo/indexNow";
 import { EMAIL_TEMPLATE } from "./emailTemplate";
 
 export const MAILCHIMP_LIST_ID = "3c8f7e6e85";
@@ -124,7 +125,7 @@ export async function checkPostIsLive(slug: string): Promise<PostLiveCheck> {
     // unique query string misses that cache, so this sees what Vercel is serving right now.
     // Redirects aren't followed: a post's URL that redirects has moved (a renamed post whose old
     // URL points at the new one), and the email belongs to the post at the other end.
-    const response = await fetch(`${url}?live-check=${Date.now()}`, {
+    const response = await fetchWithTimeout(`${url}?live-check=${Date.now()}`, {
       method: "GET",
       redirect: "manual",
     });
@@ -147,7 +148,7 @@ export async function checkPostIsLive(slug: string): Promise<PostLiveCheck> {
  */
 export async function isPostGoneFromSite(slug: string): Promise<boolean | null> {
   try {
-    const response = await fetch(`${getPostUrl(slug)}?live-check=${Date.now()}`, {
+    const response = await fetchWithTimeout(`${getPostUrl(slug)}?live-check=${Date.now()}`, {
       method: "GET",
       redirect: "manual",
     });
