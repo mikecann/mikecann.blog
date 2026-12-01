@@ -35,8 +35,18 @@ export const NotFound = () => {
     let cancelled = false;
     const search = async () => {
       const hits = await searchPosts(term);
-      if (hits.length == 1) return { kind: "redirecting", url: `/posts/${hits[0].slug}` } as const;
-      if (hits.length > 1) return { kind: "results", hits } as const;
+      const only = hits.length == 1 ? `/posts/${hits[0].slug}` : null;
+      // A search index a deploy behind can still hold the missing post itself: going there would
+      // reload this page forever, so list it instead
+      const here = (() => {
+        try {
+          return decodeURIComponent(window.location.pathname).replace(/\/+$/, "");
+        } catch {
+          return window.location.pathname;
+        }
+      })();
+      if (only && only != here) return { kind: "redirecting", url: only } as const;
+      if (hits.length >= 1) return { kind: "results", hits } as const;
       // Nothing matched, suggest some posts instead.
       return { kind: "results", hits: await searchPosts("") } as const;
     };

@@ -35,7 +35,10 @@ export const generateSitemap = (unsortedPosts: Post[]): string => {
     { path: "/about" },
     { path: "/stash" },
     { path: "/subscribe" },
-    ...posts.map((post) => ({ path: `/posts/${post.slug}`, lastmod: new Date(post.meta.date) })),
+    // A post whose canonical copy is elsewhere (e.g. on stack.convex.dev) isn't ours to submit
+    ...posts
+      .filter((post) => !post.meta.canonical || post.meta.canonical.startsWith(SITE_URL))
+      .map((post) => ({ path: `/posts/${post.slug}`, lastmod: new Date(post.meta.date) })),
     { path: "/tags", lastmod: latestDate(posts) },
     ...byTag.map(([tag, tagPosts]) => ({
       path: tagPath(tag),

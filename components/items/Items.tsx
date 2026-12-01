@@ -73,7 +73,7 @@ export const Items = ({}: Props) => {
 
   const items: Item[] = results;
 
-  if (!items) return <div>loading..</div>;
+  if (status == "LoadingFirstPage") return <div>loading..</div>;
 
   return (
     <>

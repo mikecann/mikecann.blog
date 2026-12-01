@@ -15,7 +15,7 @@ oldUrl: /chrome-crawler/tinkering-with-typescript
 
 [![](/wp-content/uploads/2012/10/ts2.png "ts2")](/wp-content/uploads/2012/10/ts2.png)
 
-In the spirit of [David Wagner's try { harder } talk on 'the value of tinkering'](/posts/try-harder-2012/) I decided to do a little tinkering with a new language from Microsoft called [TypeScript](typescriptlang.org).
+In the spirit of [David Wagner's try { harder } talk on 'the value of tinkering'](/posts/try-harder-2012/) I decided to do a little tinkering with a new language from Microsoft called [TypeScript](https://www.typescriptlang.org).
 
 <!-- more -->
 
