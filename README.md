@@ -98,6 +98,12 @@ When a deploy uploads a new, recent, published post, its email to subscribers is
 
 The admin Machines page, [/admin/machines](https://mikecann.blog/admin/machines), shows the machines live, with the rows in each state and their history. Sign in with Google (Convex Auth v2, `convex/admin/auth.ts`). Only the Google addresses on `BLOG_ADMIN_EMAILS` get an account, and the page's queries (`convex/viewer.ts`) answer nobody else. The Google OAuth client is "mikecann.blog admin (Convex)" in the `mikecann-blog` Google Cloud project on mike.cann@gmail.com. Its consent screen is in Testing, so a new admin also has to be added as a test user there. Its redirect URIs are `<deployment>.convex.site/oauth/google/callback` for prod and dev.
 
+## Flow tests
+
+`bun run test:flows` clicks through the main journeys with Playwright (`tests/flows/`, one per journey, on a desktop and a phone screen): the home page, a post and its tags, search, signing up for new-post emails, the 404 page and old WordPress links, and the RSS feed. It builds the site (a few minutes) and serves it with the Worker through `wrangler dev`, so the 404 page and redirects behave as they do live. `FLOWS_SKIP_BUILD=1` reuses the last build.
+
+Nothing leaves the machine: the build points at a Convex URL that doesn't exist, the tests block every request that isn't to the local server, and they answer Algolia searches and newsletter signups with stubs (`tests/flows/site.ts`), so no email is ever sent. `bun run flows:capture` also saves a screenshot of every step to `flow-screens/`. Needs Chromium (`bunx playwright install chromium`).
+
 ## Scripts
 
 | Script                                  | What it does                                                                                                       |
@@ -108,6 +114,7 @@ The admin Machines page, [/admin/machines](https://mikecann.blog/admin/machines)
 | `machines:diagrams`                     | Rewrites `docs/state-machines.md` from the machines' rules                                                         |
 | `typecheck`                             | `tsc` for the app, `scripts/` and `worker/` (each has its own tsconfig)                                            |
 | `test`, `dev:test`                      | vitest (Convex functions, scripts, utils)                                                                          |
+| `test:flows`, `flows:capture`           | Playwright click-throughs of the main journeys (see "Flow tests")                                                  |
 | `format`, `format:check`                | prettier (`public/` is ignored so post content is never reformatted)                                               |
 | `validatePosts`                         | Fast offline checks of all posts (run in CI)                                                                       |
 | `auditPosts`                            | Slow, thorough audit, including every external link; `--local-only` skips the HTTP checks. See `AGENTS.md`         |
