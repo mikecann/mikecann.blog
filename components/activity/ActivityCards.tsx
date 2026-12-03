@@ -17,7 +17,9 @@ const weekMs = 7 * 24 * 60 * 60 * 1000;
 /** `null` until mounted, so the server and the first client render show the same dates. */
 const useNow = () => {
   const [now, setNow] = React.useState<number | null>(null);
-  React.useEffect(() => setNow(Date.now()), []);
+  React.useEffect(() => {
+    setNow(Date.now());
+  }, []);
   return now;
 };
 
