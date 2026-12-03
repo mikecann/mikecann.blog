@@ -124,33 +124,8 @@
       "count": 1
     }
   },
-  "convex/admin/auth.ts": {
-    "@convex-dev/no-process-env": {
-      "count": 1
-    }
-  },
   "convex/blogPosts/admin/queries.test.ts": {
     "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "convex/blogPosts/lib.ts": {
-    "@convex-dev/no-process-env": {
-      "count": 1
-    }
-  },
-  "convex/mailchimp/lib.ts": {
-    "@convex-dev/no-process-env": {
-      "count": 4
-    }
-  },
-  "convex/mikebot/config.ts": {
-    "@convex-dev/no-process-env": {
-      "count": 1
-    }
-  },
-  "convex/mikebot/guards.ts": {
-    "@convex-dev/no-process-env": {
       "count": 1
     }
   },
