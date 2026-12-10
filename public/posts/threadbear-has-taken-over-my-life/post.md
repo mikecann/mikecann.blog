@@ -62,6 +62,8 @@ It's been really cool seeing what people do with theirs. 56 pull requests have c
 
 It's currently just a Mac app, but there's an [iPhone app](https://apps.apple.com/app/id6827837354) and as of this week [an Android one](https://github.com/mikecann/threadbear/releases/latest) too. I have heard from Linux and Windows users tho so I have a Rust + GPUI rewrite in the works at the moment.
 
+*Update (Dec 2026): That Rust + GPUI rewrite is now live, so Threadbear runs as one open-source desktop app on Mac, Windows and Linux and supports Claude Code, Codex, OpenCode, Cursor, Grok and Gemini. There are also new walkthroughs over at [threadbear.mikecann.app/guides](https://threadbear.mikecann.app/guides).*
+
 From what I can see about 70 phones have been paired with a copy so far which is super cool! I'm particularly proud of the mobile experience, it's really really helpful and just feels great thanks to...
 
 # Powered by Convex
