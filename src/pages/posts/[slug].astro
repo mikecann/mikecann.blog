@@ -171,6 +171,40 @@ const dashedRule = "border-top: 1px dashed #ddd; width: 100%; margin-top: 20px; 
     </Vertical>
     {needsFlash && <FlashLinks client:idle />}
   </div>
+  <script is:inline>
+    // Lazy images above the form can push it out of view before client:visible
+    // runs. Follow the initial fragment through layout changes, but let the
+    // browser restore the reader's position on reload and history navigation.
+    (() => {
+      if (location.hash !== "#comments") return;
+      const navigation = performance.getEntriesByType("navigation")[0];
+      if (navigation && navigation.type !== "navigate") return;
+      const comments = document.getElementById("comments");
+      const article = document.getElementById("post-article");
+      if (!comments || !article) return;
+      const stop = new AbortController();
+      let lastPosition = window.scrollY;
+      const observer = new ResizeObserver(() => {
+        // Native scrollbar drags can bypass pointer events in the page.
+        const movedPastForm = comments.getBoundingClientRect().top < 0;
+        if (window.scrollY < lastPosition || movedPastForm || location.hash !== "#comments") {
+          stopFollowingComments();
+          return;
+        }
+        comments.scrollIntoView({ behavior: "instant" });
+        lastPosition = window.scrollY;
+      });
+      function stopFollowingComments() {
+        observer.disconnect();
+        stop.abort();
+      }
+      observer.observe(article);
+      for (const event of ["wheel", "pointerdown", "touchstart", "keydown", "hashchange", "pagehide"]) {
+        window.addEventListener(event, stopFollowingComments, { signal: stop.signal, passive: true });
+      }
+      setTimeout(stopFollowingComments, 5000);
+    })();
+  </script>
   {
     needsFlash && (
       <script is:inline define:vars={{ src: RUFFLE_SRC, integrity: RUFFLE_INTEGRITY }}>
