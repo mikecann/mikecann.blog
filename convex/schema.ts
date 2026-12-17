@@ -88,6 +88,25 @@ export default defineSchema({
     name: v.optional(v.string()),
     picture: v.optional(v.string()),
   }),
+  readers: defineTable({
+    provider: v.union(v.literal("google"), v.literal("github")),
+    name: v.string(),
+  }),
+  comments: defineTable({
+    slug: v.string(),
+    postedAt: v.number(),
+    name: v.string(),
+    body: v.string(),
+    author: v.union(
+      v.id("readers"),
+      v.id("admins"),
+      v.object({ issue: v.number(), githubCommentId: v.string() }),
+    ),
+    parentId: v.optional(v.id("comments")),
+    replyTo: v.optional(v.string()),
+  })
+    .index("by_slug_and_postedAt", ["slug", "postedAt"])
+    .index("by_import", ["author.githubCommentId"]),
   blogPosts: defineTable(blogPostSchema).index("by_slug", ["slug"]),
   postEmailCampaigns: defineTable(postEmailCampaignSchema)
     .index("by_slug", ["slug"])

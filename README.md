@@ -8,7 +8,7 @@ The personal blog of Mike Cann: https://mikecann.blog
 - **[Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/)** hosting: the pages are the Worker's static assets, and `worker/index.ts` handles the rest (`/api/activity`, old WordPress URLs, the 404 page).
 - **[Convex](https://convex.dev)** backend (`convex/`): an embedding of every post (via `@convex-dev/rag`) for Mikebot, the AI chat bot on the site (`@convex-dev/agent`, OpenAI). It also emails subscribers about new posts via Mailchimp.
 - **[Algolia](https://www.algolia.com)** for search (index `next-mikecann`).
-- **[Utterances](https://utteranc.es)** for comments, **[Ruffle](https://ruffle.rs)** to play old Flash embeds, and **PostHog** for analytics.
+- **Convex Auth v2** for GitHub and Google sign-in on comments, **[Ruffle](https://ruffle.rs)** to play old Flash embeds, and **PostHog** for analytics.
 - **[Sentry](https://sentry.io)** for errors (project `mikecann-blog`), from the production deployment only: the browser in `instrumentation-client.ts` / `utils/sentryClient.ts` (tag `component: web`) and pages and API routes in `instrumentation.ts` (`component: server`). Errors only, no tracing or replay, and no source map upload. The Convex backend's errors reach Sentry through Convex's log stream.
 - **[bun](https://bun.sh)** as the package manager and to run the scripts in `scripts/`.
 
@@ -22,6 +22,14 @@ bun run dev        # astro dev and convex dev side by side
 On its first run, `convex dev` asks you to log in and pick a deployment, then writes `CONVEX_DEPLOYMENT` and `NEXT_PUBLIC_CONVEX_URL` to `.env.local`. To run just the site, use `bun run dev:astro`. To try the production build with the Worker, `bun run build` then `bun run preview` (wrangler dev).
 
 For the scripts that talk to other services, copy `.env.example` to `.env` and fill in what you need. Bun loads `.env` and `.env.local` automatically.
+
+## Comments
+
+Readers can draft before signing in. The draft stays in the tab through the provider redirect and posting takes a separate click. Google profiles supply the display name and GitHub profiles supply the handle. The admin can remove a comment on its post. Replies survive removal.
+
+Register a GitHub OAuth app per deployment with callback `https://<deployment>.convex.site/oauth/github/callback`. The Google client needs both deployments' `/oauth/google/callback` URLs. Check the Google project's audience before rolling out reader access. Run the site at `http://localhost:4321` for local testing.
+
+For the one-off archive transfer, run `python3 scripts/comments/import.py` from the repo root with `gh` signed in. Check the counts first. Add `--dev` or `--prod` to write to that deployment after deploying the backend. The issue map covers old URLs, renamed articles and unlabelled threads. The import keeps the original Disqus bylines and dates, treats the timestamps as UTC and renders plain text. It skips reviewed ads and entries without text. Existing GitHub comment IDs are skipped. Rerunning after moderation can restore removed imports, so leave it out of deploys.
 
 ## Posts
 
@@ -96,7 +104,7 @@ When a deploy uploads a new, recent, published post, its email to subscribers is
 - Problems are printed at the end of every deploy, with the command to retry: `mailchimp/admin/mutations:retryFailedPostEmailCampaign`.
 - Only the catalog's `internalMutation` (`convex/machines.ts`) may move a campaign, and `bun run lint` runs the library's rules on `convex/` (the rest of the codebase isn't linted).
 
-The admin Machines page, [/admin/machines](https://mikecann.blog/admin/machines), shows the machines live, with the rows in each state and their history. Sign in with Google (Convex Auth v2, `convex/admin/auth.ts`). Only the Google addresses on `BLOG_ADMIN_EMAILS` get an account, and the page's queries (`convex/viewer.ts`) answer nobody else. The Google OAuth client is "mikecann.blog admin (Convex)" in the `mikecann-blog` Google Cloud project on mike.cann@gmail.com. Its consent screen is in Testing, so a new admin also has to be added as a test user there. Its redirect URIs are `<deployment>.convex.site/oauth/google/callback` for prod and dev.
+The admin Machines page, [/admin/machines](https://mikecann.blog/admin/machines), shows the machines live, with the rows in each state and their history. Sign in with Google (Convex Auth v2, `convex/admin/auth.ts`). Only verified Google addresses on `BLOG_ADMIN_EMAILS` get admin access, and the page's queries (`convex/viewer.ts`) answer nobody else. The Google OAuth client is "mikecann.blog admin (Convex)" in the `mikecann-blog` Google Cloud project on mike.cann@gmail.com. Its redirect URIs are `<deployment>.convex.site/oauth/google/callback` for prod and dev.
 
 ## Flow tests
 
@@ -160,7 +168,8 @@ Mikebot's model and the blog-search embeddings go through the [Convex AI Gateway
 | `MIKEBOT_MODEL`                                      | Optional. Which Convex AI Gateway model Mikebot uses (default `openai/gpt-6-luna`), e.g. `google/gemini-3.8-flash` or `openrouter/auto` |
 | `MIKEBOT_DAILY_TOKEN_BUDGET`                         | Optional. Max tokens Mikebot may use per UTC day (default 2,000,000; `0` turns Mikebot off)                                             |
 | `MIKEBOT_DAILY_COST_BUDGET_USD`                      | Optional. Max USD Mikebot may spend per UTC day (default 2; `0` turns Mikebot off)                                                      |
-| `AUTH_PRIVATE_KEY`, `AUTH_JWKS`                      | Convex Auth's signing keys, for the admin pages' sign-in. `bun run ./scripts/setAuthKeys.ts [--prod]` makes them                        |
-| `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET` | The Google OAuth client the admin pages sign in with (see "New post emails")                                                            |
+| `AUTH_PRIVATE_KEY`, `AUTH_JWKS`                      | Convex Auth's signing keys for readers and admins. `bun run ./scripts/setAuthKeys.ts [--prod]` makes them                               |
+| `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET` | The Google OAuth client shared by readers and admins                                                                                    |
+| `AUTH_GITHUB_CLIENT_ID`, `AUTH_GITHUB_CLIENT_SECRET` | GitHub OAuth app for this deployment (see "Comments")                                                                                   |
 | `BLOG_ADMIN_EMAILS`                                  | The Google addresses that may sign in to the admin pages, comma separated                                                               |
 | `MAILCHIMP_ALLOW_NON_PRODUCTION_SEND`                | Optional. `true` lets a non-production deployment send real campaign emails                                                             |

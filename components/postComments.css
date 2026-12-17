@@ -1,0 +1,128 @@
+#comments {
+  color: #4b5861;
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 75px;
+  width: 100%;
+  min-width: 0;
+}
+#comments h2 {
+  margin: 0 0 14px;
+  font-size: 22px;
+  color: #35434d;
+}
+#comments :is(small, time) {
+  font-size: 13px;
+  color: #5d686f;
+  font-weight: 400;
+}
+#comments textarea {
+  display: block;
+  min-height: 96px;
+  resize: vertical;
+  width: 100%;
+  border: 1px solid #bac3c8;
+  padding: 10px 12px;
+  border-radius: 5px;
+  font: inherit;
+  color: inherit;
+}
+#comments button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  color: #27669c;
+  font: 600 14px/1.4 system-ui;
+  padding: 6px 0;
+}
+#comments button:hover {
+  text-decoration: underline;
+}
+#comments button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+#comments .comment-actions,
+#comments .comment-by {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#comments form {
+  margin-bottom: 22px;
+}
+#comments form .comment-actions {
+  margin: 10px 0;
+}
+#comments .comment-actions small {
+  margin-right: auto;
+}
+#comments .provider,
+#comments .post {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #ccd3d8;
+  color: #35434d;
+  border-radius: 5px;
+  padding: 9px 14px;
+}
+#comments .provider:hover {
+  background: #f6f8fa;
+  text-decoration: none;
+}
+#comments .post {
+  background: #bf501a;
+  color: white;
+  border-color: #bf501a;
+}
+#comments .conversation {
+  border-top: 1px solid #e6e8ea;
+  padding: 18px 0 12px;
+}
+#comments .response {
+  margin: 10px 0 0 6px;
+  padding-left: 16px;
+  border-left: 2px solid #e1e6e9;
+}
+#comments .comment-by span {
+  display: grid;
+  place-items: center;
+  background: #dfedef;
+  color: #306473;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font-weight: 650;
+}
+#comments .comment-by strong,
+#comments .comment-by a {
+  color: #27669c;
+  font-size: 13px;
+}
+#comments p {
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+}
+#comments p[role="alert"] {
+  color: #a22d19;
+}
+@media (max-width: 480px) {
+  #comments .provider {
+    padding: 8px 10px;
+  }
+  #comments form small {
+    width: 100%;
+  }
+  #comments .comment-actions {
+    gap: 8px;
+  }
+}
+/* Leave room for Mikebot at the end of short discussions on narrow screens. */
+@media (max-width: 840px) {
+  #comments {
+    padding-bottom: 60px;
+  }
+}

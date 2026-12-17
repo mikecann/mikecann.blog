@@ -16,6 +16,7 @@ import type * as blogPosts_internal_mutations from "../blogPosts/internal/mutati
 import type * as blogPosts_internal_queries from "../blogPosts/internal/queries.js";
 import type * as blogPosts_lib from "../blogPosts/lib.js";
 import type * as builder from "../builder.js";
+import type * as comments from "../comments.js";
 import type * as crons from "../crons.js";
 import type * as http from "../http.js";
 import type * as machines from "../machines.js";
@@ -62,6 +63,7 @@ declare const fullApi: ApiFromModules<{
   "blogPosts/internal/queries": typeof blogPosts_internal_queries;
   "blogPosts/lib": typeof blogPosts_lib;
   builder: typeof builder;
+  comments: typeof comments;
   crons: typeof crons;
   http: typeof http;
   machines: typeof machines;
@@ -127,4 +129,5 @@ export declare const components: {
   stateMachines: import("@convex-dev/state-machines/_generated/component.js").ComponentApi<"stateMachines">;
   auth: import("@convex-dev/auth/_generated/component.js").ComponentApi<"auth">;
   authGoogle: import("@convex-dev/auth/components/google/_generated/component.js").ComponentApi<"authGoogle">;
+  authGithub: import("@convex-dev/auth/components/github/_generated/component.js").ComponentApi<"authGithub">;
 };

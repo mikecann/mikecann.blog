@@ -162,10 +162,9 @@ const dashedRule = "border-top: 1px dashed #ddd; width: 100%; margin-top: 20px; 
 
           <div style={dashedRule}></div>
 
-          <div style="background-color: rgba(0,0,0,0.015); padding: 10px">
-            <h3 style="text-align: center; color: #aaa">COMMENT</h3>
-            <PostComments client:visible />
-          </div>
+          <section id="comments">
+            <PostComments slug={slug} client:visible />
+          </section>
         </Vertical>
       </Horizontal>
       <ActivityRail client:idle activity={activity} articleId="post-article" />
